@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LION VPN ADMIN</title>
+  <style>
+    :root {
+      --bg: #0f0d08;
+      --card: #1a160e;
+      --input: #120f0a;
+      --border: rgba(245, 158, 11, 0.28);
+      --gold: #f59e0b;
+      --gold-2: #fbbf24;
+      --teal: #5eead4;
+      --text: #f8fafc;
+      --muted: #a8a29e;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 36px;
+    }
+    .app { max-width: 460px; margin: 0 auto; }
+
+    /* Header */
+    .head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .logo { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; }
+    .head h1 { font-size: 1.25rem; font-weight: 800; }
+    .head p { font-size: 0.78rem; color: var(--muted); }
+
+    /* Pills Nav */
+    .nav {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .pill {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      padding: 8px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+    }
+    .pill.active { background: var(--gold); color: #111; border-color: var(--gold); }
+
+    /* Card Form */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px 16px; margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 4px; }
+    .card .sub { font-size: 0.76rem; color: var(--muted); margin-bottom: 14px; }
+
+    label.lbl {
+      display: block; font-size: 0.74rem; font-weight: 800;
+      color: var(--gold-2); letter-spacing: 0.4px; margin: 12px 0 6px;
+      text-transform: uppercase;
+    }
+    input[type="text"], textarea {
+      width: 100%; background: var(--input); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+      padding: 12px; font-size: 0.88rem; outline: none; font-family: inherit;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--gold); }
+    textarea { min-height: 82px; resize: vertical; font-family: monospace; font-size: 0.82rem; }
+    .helper { font-size: 0.72rem; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+
+    .chk-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin-top: 11px; font-size: 0.82rem; line-height: 1.35;
+    }
+    .chk-row input { width: 18px; height: 18px; accent-color: var(--teal); margin-top: 1px; flex-shrink: 0; }
+
+    .sw-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 12px; font-size: 0.84rem;
+    }
+    .sw-row input { width: 20px; height: 20px; accent-color: var(--teal); }
+    .warn { color: var(--gold-2); }
+
+    .btn-save {
+      width: 100%; background: var(--gold-2); color: #111; border: none;
+      border-radius: 14px; padding: 13px; font-size: 0.96rem; font-weight: 800;
+      margin-top: 16px; cursor: pointer;
+    }
+    .btn-cancel {
+      width: 100%; background: transparent; color: var(--gold-2);
+      border: 1px solid var(--border); border-radius: 14px; padding: 11px;
+      font-size: 0.9rem; font-weight: 700; margin-top: 8px; cursor: pointer;
+    }
+
+    .saved-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--input); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
+    }
+    .saved-item strong { display: block; font-size: 0.9rem; }
+    .saved-item small { color: var(--muted); font-size: 0.72rem; word-break: break-all; }
+    .tag {
+      display: inline-block; background: rgba(245,158,11,0.16); color: var(--gold-2);
+      border-radius: 6px; padding: 2px 7px; font-size: 0.68rem; font-weight: 800; margin-bottom: 3px;
+    }
+    .del { background: none; border: none; color: var(--red); font-weight: 700; cursor: pointer; font-size: 0.8rem; }
+    .form-pane { display: none; }
+    .form-pane.active { display: block; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #292524; color: #fff; border: 1px solid var(--gold);
+      padding: 9px 18px; border-radius: 12px; font-size: 0.82rem;
+      opacity: 0; pointer-events: none; transition: 0.2s; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="head">
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#1a160e"/>
+        <path d="M256 64 L406 122 C406 254 358 368 256 446 C154 368 106 254 106 122 Z" fill="#0f0d08" stroke="#f59e0b" stroke-width="16" stroke-linejoin="round"/>
+        <polygon points="256,154 300,192 292,256 256,282 220,256 212,192" fill="#1a160e" stroke="#fbbf24" stroke-width="10"/>
+        <polygon points="224,220 248,228 236,240 218,230" fill="#fbbf24"/>
+        <polygon points="288,220 264,228 276,240 294,230" fill="#fbbf24"/>
+        <polygon points="256,260 272,276 256,294 240,276" fill="#f59e0b"/>
+      </svg>
+      <div>
+        <h1>LION VPN ADMIN</h1>
+        <p>Manage servers &amp; protocols (separate admin app)</p>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="pill active" onclick="tab(event,'pServer')">New Server</button>
+      <button class="pill" onclick="tab(event,'pV2ray')">New V2Ray</button>
+      <button class="pill" onclick="tab(event,'pSni')">New SNI</button>
+      <button class="pill" onclick="tab(event,'pUdp')">New UDP Custom</button>
+      <button class="pill" onclick="tab(event,'pPayload')">New Payload</button>
+      <button class="pill" onclick="tab(event,'pWireguard')">WireGuard</button>
+      <button class="pill" onclick="tab(event,'pDnstt')">OpenVPN / DNSTT</button>
+    </div>
+
+    <!-- 1. New Server -->
+    <div class="card form-pane active" id="pServer">
+      <h2>New server</h2>
+      <div class="sub">Shown to users by name only</div>
+      <label class="lbl">Name users see</label>
+      <input type="text" id="srvName" placeholder="e.g. Fast server 1" />
+      <label class="lbl">Server</label>
+      <input type="text" id="srvVal" placeholder="host:port@user:password" />
+      <div class="helper">Users never see this text, only the name you choose.</div>
+      <button class="btn-save" onclick="saveItem('Server','srvName','srvVal')">Save</button>
+    </div>
+
+    <!-- 2. New V2Ray -->
+    <div class="card form-pane" id="pV2ray">
+      <h2>New V2Ray</h2>
+      <div class="sub">Users pick it by name. Supports VLESS, VMess, Trojan &amp; SS.</div>
+      <label class="lbl">Name users see</label>
+      <input type="text" id="v2Name" placeholder="e.g. V2Ray Fast" />
+      <label class="lbl">Link (vless:// vmess:// trojan:// ss://)</label>
+      <textarea id="v2Val" placeholder="paste the link here"></textarea>
+      <label class="lbl">Options</label>
+      <label class="chk-row"><input type="checkbox" id="v2Ipv6" checked /><span>Allow IPv6 (off: IPv4 only, IPv6 is blocked)</span></label>
+      <label class="chk-row"><input type="checkbox" id="v2Cert" /><span>Allow untrusted certificate: pin it on first connect</span></label>
+      <label class="chk-row"><input type="checkbox" id="v2Grpc" /><span>Experiment: gRPC keepalive (gRPC links only)</span></label>
+      <label class="chk-row"><input type="checkbox" id="v2Sniff" /><span>Experiment: read site name from HTTPS/HTTP</span></label>
+      <label class="chk-row"><input type="checkbox" id="v2Quic" /><span>Experiment: drop UDP 443 (QUIC)</span></label>
+      <button class="btn-save" onclick="saveItem('V2Ray','v2Name','v2Val')">Save</button>
+    </div>
+
+    <!-- 3. New SNI -->
+    <div class="card form-pane" id="pSni">
+      <h2>New SNI</h2>
+      <div class="sub">Users see the name only, not the SNI value</div>
+      <label class="lbl">Name users see</label>
+      <input type="text" id="sniName" placeholder="e.g. Social data" />
+      <label class="lbl">SNI</label>
+      <input type="text" id="sniVal" placeholder="e.g. cdn.example.com" />
+      <label class="sw-row"><span>Wrap SSH in TLS (SSL)</span><input type="checkbox" id="sniTls" checked /></label>
+      <label class="sw-row"><span class="warn">Skip certificate check (unsafe)</span><input type="checkbox" id="sniSkip" /></label>
+      <label class="lbl">Works with</label>
+      <label class="sw-row"><span>Any server (also servers added later)</span><input type="checkbox" id="sniAny" checked /></label>
+      <button class="btn-save" onclick="saveItem('SNI','sniName','sniVal')">Save</button>
+    </div>
+
+    <!-- 4. New UDP Custom -->
+    <div class="card form-pane" id="pUdp">
+      <h2>New UDP Custom</h2>
+      <div class="sub">Users pick it by name. Shows in the normal server list.</div>
+      <label class="lbl">Name users see</label>
+      <input type="text" id="udpName" placeholder="e.g. UDP Fast" />
+      <label class="lbl">Server line (host:1-65535@user:password)</label>
+      <textarea id="udpVal" placeholder="paste the server line here"></textarea>
+      <button class="btn-save" onclick="saveItem('UDP Custom','udpName','udpVal')">Save</button>
+    </div>
+
+    <!-- 5. New Payload -->
+    <div class="card form-pane" id="pPayload">
+      <h2>New Payload</h2>
+      <div class="sub">Custom HTTP request payload &amp; optional SSL/Proxy</div>
+      <label class="lbl">Name users see</label>
+      <input type="text" id="payName" placeholder="e.g. Social Payload" />
+      <label class="lbl">Payload</label>
+      <textarea id="payVal" placeholder="GET / HTTP/1.1[crlf]Host: [host][crlf][crlf]"></textarea>
+      <div class="helper">Tags: [crlf] [cr] [lf] [host] [port] [host_port] [protocol] [split] [instant_split] [delay_split].</div>
+      <label class="lbl">Remote proxy (optional)</label>
+      <input type="text" id="payProxy" placeholder="ip:port or host:port, no user:pass" />
+      <label class="sw-row"><span>SSL (TLS) before the payload</span><input type="checkbox" id="paySsl" /></label>
+      <label class="lbl">SNI (only with SSL, empty = host)</label>
+      <input type="text" id="paySni" placeholder="e.g. cdn.example.com" />
+      <label class="sw-row"><span class="warn">Skip certificate check (unsafe)</span><input type="checkbox" id="paySkip" /></label>
+      <label class="lbl">Certificate SHA-256 pin (optional)</label>
+      <input type="text" id="payPin" placeholder="64 hex characters" />
+      <label class="sw-row"><span>Any server (also servers added later)</span><input type="checkbox" id="payAny" checked /></label>
+      <button class="btn-save" onclick="saveItem('Payload','payName','payVal')">Save</button>
+    </div>
+
+    <!-- 6. WireGuard -->
+    <div class="card form-pane" id="pWireguard">
+      <h2>New WireGuard</h2>
+      <div class="sub">Paste WireGuard .conf profile</div>
+      <label class="lbl">Name users see</label>
+      <input type="text" id="wgName" placeholder="e.g. WireGuard DE" />
+      <label class="lbl">Config (.conf)</label>
+      <textarea id="wgVal" placeholder="[Interface]&#10;PrivateKey = ...&#10;[Peer]&#10;PublicKey = ...&#10;Endpoint = host:51820"></textarea>
+      <button class="btn-save" onclick="saveItem('WireGuard','wgName','wgVal')">Save</button>
+    </div>
+
+    <!-- 7. OpenVPN / DNSTT -->
+    <div class="card form-pane" id="pDnstt">
+      <h2>New OpenVPN / DNSTT</h2>
+      <div class="sub">Add .ovpn profile or SlowDNS nameserver &amp; public key</div>
+      <label class="lbl">Name users see</label>
+      <input type="text" id="dnName" placeholder="e.g. SlowDNS #1" />
+      <label class="lbl">OpenVPN config or DNSTT (ns:key@user:pass)</label>
+      <textarea id="dnVal" placeholder="Paste .ovpn or DNSTT details here"></textarea>
+      <button class="btn-save" onclick="saveItem('OpenVPN/DNSTT','dnName','dnVal')">Save</button>
+    </div>
+
+    <!-- Saved Items -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;">Saved configs (<span id="count">0</span>)</h2>
+        <button class="pill active" style="padding:5px 10px;" onclick="exportAll()">Copy JSON</button>
+      </div>
+      <div id="savedList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let items = JSON.parse(localStorage.getItem('lion_admin_items') || '[]');
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function tab(e, id) {
+      document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.form-pane').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    function saveItem(type, nameId, valId) {
+      const name = document.getElementById(nameId).value.trim();
+      const value = document.getElementById(valId).value.trim();
+      if (!name || !value) return toast('Please fill both name and value');
+      items.unshift({ id: Date.now(), type, name, value });
+      localStorage.setItem('lion_admin_items', JSON.stringify(items));
+      document.getElementById(nameId).value = '';
+      document.getElementById(valId).value = '';
+      render();
+      toast('Saved ' + type + ': ' + name);
+    }
+
+    function removeItem(id) {
+      items = items.filter(x => x.id !== id);
+      localStorage.setItem('lion_admin_items', JSON.stringify(items));
+      render();
+    }
+
+    function exportAll() {
+      const txt = JSON.stringify(items, null, 2);
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      toast('Copied ' + items.length + ' configs as JSON');
+    }
+
+    function render() {
+      document.getElementById('count').textContent = items.length;
+      const box = document.getElementById('savedList');
+      if (!items.length) {
+        box.innerHTML = '<div style="font-size:0.8rem;color:var(--muted);">No configs added yet.</div>';
+        return;
+      }
+      box.innerHTML = items.map(x => `
+        <div class="saved-item">
+          <div style="min-width:0;flex:1;">
+            <span class="tag">${x.type}</span>
+            <strong>${x.name}</strong>
+            <small>${x.value.slice(0, 64)}${x.value.length > 64 ? '...' : ''}</small>
+          </div>
+          <button class="del" onclick="removeItem(${x.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>

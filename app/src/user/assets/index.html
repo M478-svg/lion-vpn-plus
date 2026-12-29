@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LION VPN PLUS</title>
+  <style>
+    :root {
+      --bg: #071226;
+      --bg-2: #0d1d3a;
+      --card: #122344;
+      --border: rgba(56, 189, 248, 0.22);
+      --blue: #2563eb;
+      --cyan: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+      --gold: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, sans-serif;
+      background: linear-gradient(180deg, #0b1936 0%, #060e20 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 28px;
+    }
+    .app { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
+
+    /* Brand Header */
+    .logo {
+      width: 96px; height: 96px; border-radius: 22px;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+      margin-bottom: 10px;
+    }
+    .app-name {
+      font-size: 1.2rem; font-weight: 800; letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+    .status {
+      font-size: 1.45rem; font-weight: 800; margin-bottom: 4px; color: #f8fafc;
+    }
+    .status.connected { color: #34d399; }
+    .status.connecting { color: #fbbf24; }
+    .sub-status { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+
+    /* Speed Row */
+    .speed-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      width: 100%; margin-bottom: 16px;
+    }
+    .speed-pill {
+      background: rgba(18, 35, 68, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px; padding: 9px 14px;
+      text-align: center; font-size: 0.88rem; font-weight: 700;
+      direction: ltr;
+    }
+
+    /* Selector Cards */
+    .selector-card {
+      width: 100%;
+      background: rgba(18, 35, 68, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; transition: 0.2s;
+    }
+    .selector-card:active { transform: scale(0.985); border-color: var(--cyan); }
+    .card-badge {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; font-weight: 800; color: var(--cyan);
+      flex-shrink: 0;
+    }
+    .card-text { flex: 1; min-width: 0; }
+    .card-label { font-size: 0.72rem; color: var(--cyan); font-weight: 700; margin-bottom: 2px; }
+    .card-title { font-size: 0.96rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-desc { font-size: 0.73rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chevron { color: var(--muted); font-size: 1.2rem; }
+
+    /* Big Circular Power Button */
+    .power-wrap {
+      margin: 22px 0 14px;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .power-ring {
+      width: 178px; height: 178px; border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.16);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 12px rgba(37, 99, 235, 0.06);
+    }
+    .power-btn {
+      width: 142px; height: 142px; border-radius: 50%;
+      border: 4px solid #3b82f6;
+      background: radial-gradient(circle at 35% 30%, #1d4ed8, #0d224f);
+      color: #fff;
+      font-size: 3.1rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 36px rgba(37, 99, 235, 0.45);
+      transition: all 0.25s;
+    }
+    .power-btn.connecting {
+      border-color: var(--gold);
+      box-shadow: 0 0 36px rgba(245, 158, 11, 0.5);
+    }
+    .power-btn.connected {
+      border-color: var(--green);
+      background: radial-gradient(circle at 35% 30%, #059669, #064e3b);
+      box-shadow: 0 0 42px rgba(16, 185, 129, 0.55);
+    }
+    .hint { font-size: 0.84rem; color: #cbd5e1; margin-bottom: 18px; text-align: center; }
+
+    /* Bottom DNS row */
+    .dns-row {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 14px;
+      background: rgba(18, 35, 68, 0.6); border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .dns-row input { width: 18px; height: 18px; accent-color: #2dd4bf; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto;
+      background: #0d1d3a; border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0; padding: 18px 16px 26px;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font-size: 1.05rem; }
+    .close-btn {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 1.4rem; cursor: pointer;
+    }
+    .opt-item {
+      padding: 12px; border-radius: 12px; background: #122344;
+      border: 1px solid var(--border); margin-bottom: 8px;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .opt-item.selected { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 12px;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer; margin-top: 8px;
+      font-family: inherit;
+    }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--cyan); border: 1px solid var(--border); }
+    textarea, select {
+      width: 100%; background: #071226; color: #f8fafc;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; font-size: 0.85rem; margin-top: 6px; font-family: monospace;
+      direction: ltr; text-align: left;
+    }
+    .toast {
+      position: fixed; bottom: 20px; background: #1e293b; color: #f8fafc;
+      border: 1px solid var(--cyan); padding: 9px 16px; border-radius: 12px;
+      font-size: 0.82rem; opacity: 0; pointer-events: none; transition: 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <defs>
+        <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#172440"/><stop offset="100%" stop-color="#050811"/>
+        </radialGradient>
+        <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+        <linearGradient id="cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#2563eb"/>
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+      <path d="M256 64 L406 122 C406 254 358 368 256 446 C154 368 106 254 106 122 Z" fill="#0d1629" stroke="url(#cyan)" stroke-width="14" stroke-linejoin="round"/>
+      <polygon points="256,118 286,154 256,144 226,154" fill="url(#gold)"/>
+      <polygon points="184,142 224,158 206,184 166,174" fill="url(#gold)"/>
+      <polygon points="328,142 288,158 306,184 346,174" fill="url(#gold)"/>
+      <polygon points="154,198 204,196 196,246 150,236" fill="url(#gold)"/>
+      <polygon points="358,198 308,196 316,246 362,236" fill="url(#gold)"/>
+      <polygon points="256,160 302,190 294,256 256,282 218,256 210,190" fill="#0d1629" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
+      <polygon points="256,174 268,198 256,214 244,198" fill="url(#cyan)"/>
+      <polygon points="222,222 246,230 234,242 218,232" fill="#67e8f9"/>
+      <polygon points="290,222 266,230 278,242 294,232" fill="#67e8f9"/>
+      <polygon points="256,260 270,276 256,292 242,276" fill="url(#gold)"/>
+      <polygon points="256,356 280,384 256,400 232,384" fill="url(#gold)"/>
+    </svg>
+
+    <div class="app-name">LION VPN PLUS</div>
+    <div class="status" id="statusText">Disconnected</div>
+    <div class="sub-status" id="timerText">00:00:00</div>
+
+    <div class="speed-row">
+      <div class="speed-pill" id="ulText">0 KB ↑</div>
+      <div class="speed-pill" id="dlText">0 KB ↓</div>
+    </div>
+
+    <!-- Server Card -->
+    <div class="selector-card" onclick="openModal('serverModal')">
+      <div class="card-badge" id="srvBadge">A</div>
+      <div class="card-text">
+        <div class="card-label">Server • السيرفر</div>
+        <div class="card-title" id="srvTitle">Auto Select Server</div>
+        <div class="card-desc" id="srvDesc">اضغط لإضافة أو اختيار سيرفر</div>
+      </div>
+      <div class="chevron">‹</div>
+    </div>
+
+    <!-- Protocol / Payload / SNI Card -->
+    <div class="selector-card" onclick="openModal('protoModal')">
+      <div class="card-badge" id="protoBadge">⚡</div>
+      <div class="card-text">
+        <div class="card-label">Protocol / SNI / Payload</div>
+        <div class="card-title" id="protoTitle">V2Ray (VLESS / VMess / Trojan / SS)</div>
+        <div class="card-desc" id="protoDesc">Tap to change • اضغط للتغيير</div>
+      </div>
+      <div class="chevron">‹</div>
+    </div>
+
+    <!-- Big Power Button -->
+    <div class="power-wrap">
+      <div class="power-ring">
+        <button class="power-btn" id="powerBtn" onclick="toggleConnect()">⏻</button>
+      </div>
+    </div>
+    <div class="hint" id="hintText">اختر السيرفر أو أضف رابطك ثم اضغط للاتصال</div>
+
+    <label class="dns-row">
+      <input type="checkbox" id="dnsToggle" checked />
+      <span>استخدام DNS مخصص (<span dir="ltr">1.1.1.1 / 8.8.8.8</span>)</span>
+    </label>
+  </div>
+
+  <!-- Server Modal -->
+  <div class="modal-bg" id="serverModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>السيرفرات وإضافة رابط</h3>
+        <button class="close-btn" onclick="closeModal('serverModal')">×</button>
+      </div>
+      <div id="serverList"></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+      <label style="font-size:0.8rem;color:var(--cyan);">إضافة رابط سيرفر / كونفج (بدون سيرفرات تجريبية)</label>
+      <textarea id="importInput" rows="3" placeholder="vless://... | vmess://... | trojan://... | ss://... | host:port@user:pass"></textarea>
+      <button class="btn btn-primary" onclick="importServer()">حفظ وإضافة السيرفر</button>
+      <button class="btn btn-ghost" onclick="closeModal('serverModal')">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Protocol Modal -->
+  <div class="modal-bg" id="protoModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>اختر البروتوكول</h3>
+        <button class="close-btn" onclick="closeModal('protoModal')">×</button>
+      </div>
+      <div id="protoList"></div>
+      <button class="btn btn-ghost" onclick="closeModal('protoModal')">إغلاق</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PROTOCOLS = [
+      { id: 'v2ray', name: 'V2Ray (VLESS / VMess / Trojan / SS)', desc: 'Xray-core multi-protocol', icon: 'V' },
+      { id: 'ssh_ssl', name: 'SSH / SSL / SNI', desc: 'Wrap SSH in TLS with custom SNI', icon: 'S' },
+      { id: 'payload', name: 'HTTP Payload', desc: 'Custom payload & remote proxy', icon: 'P' },
+      { id: 'udp_custom', name: 'UDP Custom / Hysteria', desc: 'host:1-65535@user:password', icon: 'U' },
+      { id: 'wireguard', name: 'WireGuard', desc: 'Fast modern UDP VPN tunnel', icon: 'W' },
+      { id: 'openvpn', name: 'OpenVPN3', desc: '.ovpn TCP / UDP profiles', icon: 'O' },
+      { id: 'dnstt', name: 'DNSTT (SlowDNS)', desc: 'Tunnel over DNS queries', icon: 'D' }
+    ];
+
+    let servers = JSON.parse(localStorage.getItem('lion_user_servers') || '[]');
+    let selectedServerIdx = parseInt(localStorage.getItem('lion_user_srv_idx') || '-1', 10);
+    let selectedProtoId = localStorage.getItem('lion_user_proto') || 'v2ray';
+    let state = 'disconnected';
+    let timer = null, sec = 0, ulKb = 0, dlKb = 0;
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function renderServers() {
+      const list = document.getElementById('serverList');
+      let html = `<div class="opt-item ${selectedServerIdx === -1 ? 'selected' : ''}" onclick="pickServer(-1)">
+        <div><strong>Auto Select Server</strong><div style="font-size:0.74rem;color:var(--muted);">اختيار تلقائي</div></div>
+        <span>A</span>
+      </div>`;
+      servers.forEach((s, i) => {
+        html += `<div class="opt-item ${selectedServerIdx === i ? 'selected' : ''}" onclick="pickServer(${i})">
+          <div style="min-width:0;flex:1;"><strong>${s.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${s.type}</div></div>
+          <button onclick="event.stopPropagation();delServer(${i})" style="background:none;border:none;color:#f87171;font-size:0.85rem;cursor:pointer;">حذف</button>
+        </div>`;
+      });
+      list.innerHTML = html;
+
+      if (selectedServerIdx >= 0 && servers[selectedServerIdx]) {
+        const cur = servers[selectedServerIdx];
+        document.getElementById('srvBadge').textContent = cur.name.charAt(0).toUpperCase();
+        document.getElementById('srvTitle').textContent = cur.name;
+        document.getElementById('srvDesc').textContent = cur.type;
+      } else {
+        document.getElementById('srvBadge').textContent = 'A';
+        document.getElementById('srvTitle').textContent = 'Auto Select Server';
+        document.getElementById('srvDesc').textContent = servers.length ? `${servers.length} سيرفر محفوظ` : 'أضف سيرفرك للاتصال';
+      }
+    }
+
+    function pickServer(i) {
+      selectedServerIdx = i;
+      localStorage.setItem('lion_user_srv_idx', String(i));
+      renderServers(); closeModal('serverModal');
+    }
+
+    function delServer(i) {
+      servers.splice(i, 1);
+      if (selectedServerIdx >= servers.length) selectedServerIdx = -1;
+      localStorage.setItem('lion_user_servers', JSON.stringify(servers));
+      localStorage.setItem('lion_user_srv_idx', String(selectedServerIdx));
+      renderServers();
+    }
+
+    function importServer() {
+      const raw = document.getElementById('importInput').value.trim();
+      if (!raw) return toast('الصق الرابط أو بيانات السيرفر أولاً');
+      let type = 'Custom Server', name = 'Server ' + (servers.length + 1);
+      if (raw.startsWith('vless://')) type = 'VLESS';
+      else if (raw.startsWith('vmess://')) type = 'VMess';
+      else if (raw.startsWith('trojan://')) type = 'Trojan';
+      else if (raw.startsWith('ss://')) type = 'Shadowsocks';
+      else if (raw.includes('1-65535@')) type = 'UDP Custom';
+      else if (raw.includes('@')) type = 'SSH/Server';
+      if (raw.includes('#')) name = decodeURIComponent(raw.split('#').slice(1).join('#')) || name;
+      servers.push({ name, type, raw });
+      localStorage.setItem('lion_user_servers', JSON.stringify(servers));
+      selectedServerIdx = servers.length - 1;
+      localStorage.setItem('lion_user_srv_idx', String(selectedServerIdx));
+      document.getElementById('importInput').value = '';
+      renderServers();
+      toast('تمت إضافة ' + name);
+    }
+
+    function renderProtos() {
+      const list = document.getElementById('protoList');
+      list.innerHTML = PROTOCOLS.map(p => `
+        <div class="opt-item ${selectedProtoId === p.id ? 'selected' : ''}" onclick="pickProto('${p.id}')">
+          <div><strong>${p.name}</strong><div style="font-size:0.74rem;color:var(--muted);">${p.desc}</div></div>
+          <span style="color:var(--cyan);font-weight:800;">${p.icon}</span>
+        </div>
+      `).join('');
+      const cur = PROTOCOLS.find(x => x.id === selectedProtoId) || PROTOCOLS[0];
+      document.getElementById('protoBadge').textContent = cur.icon;
+      document.getElementById('protoTitle').textContent = cur.name;
+      document.getElementById('protoDesc').textContent = cur.desc;
+    }
+
+    function pickProto(id) {
+      selectedProtoId = id;
+      localStorage.setItem('lion_user_proto', id);
+      renderProtos(); closeModal('protoModal');
+    }
+
+    function toggleConnect() {
+      const btn = document.getElementById('powerBtn');
+      const st = document.getElementById('statusText');
+      if (state === 'disconnected') {
+        if (!servers.length) {
+          openModal('serverModal');
+          return toast('أضف سيرفر حقيقي أولاً للاتصال');
+        }
+        const cur = selectedServerIdx >= 0 ? servers[selectedServerIdx] : servers[0];
+        state = 'connecting';
+        btn.className = 'power-btn connecting';
+        st.className = 'status connecting';
+        st.textContent = 'Connecting...';
+        if (window.LionNative) window.LionNative.startVpn(cur.raw, selectedProtoId);
+        setTimeout(() => {
+          state = 'connected';
+          btn.className = 'power-btn connected';
+          st.className = 'status connected';
+          st.textContent = 'Connected';
+          document.getElementById('hintText').textContent = 'متصل عبر ' + cur.name;
+          sec = 0; ulKb = 0; dlKb = 0;
+          timer = setInterval(() => {
+            sec++;
+            const h = String(Math.floor(sec/3600)).padStart(2,'0');
+            const m = String(Math.floor((sec%3600)/60)).padStart(2,'0');
+            const s = String(sec%60).padStart(2,'0');
+            document.getElementById('timerText').textContent = `${h}:${m}:${s}`;
+          }, 1000);
+        }, 900);
+      } else {
+        state = 'disconnected';
+        clearInterval(timer);
+        if (window.LionNative) window.LionNative.stopVpn();
+        btn.className = 'power-btn';
+        st.className = 'status';
+        st.textContent = 'Disconnected';
+        document.getElementById('timerText').textContent = '00:00:00';
+        document.getElementById('ulText').textContent = '0 KB ↑';
+        document.getElementById('dlText').textContent = '0 KB ↓';
+        document.getElementById('hintText').textContent = 'اختر السيرفر أو أضف رابطك ثم اضغط للاتصال';
+      }
+    }
+
+    renderServers();
+    renderProtos();
+  </script>
+</body>
+</html>
