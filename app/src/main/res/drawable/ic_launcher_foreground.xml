@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- Outer Cyan Shield -->
+    <path
+        android:fillColor="#0D1629"
+        android:strokeColor="#06B6D4"
+        android:strokeWidth="14"
+        android:strokeLineJoin="round"
+        android:pathData="M256,88 L382,136 C382,248 342,344 256,410 C170,344 130,248 130,136 Z" />
+    <!-- Gold Lion Mane -->
+    <path android:fillColor="#F59E0B" android:pathData="M256,130 L282,162 L256,154 L230,162 Z" />
+    <path android:fillColor="#F59E0B" android:pathData="M196,152 L230,166 L216,188 L182,178 Z" />
+    <path android:fillColor="#F59E0B" android:pathData="M316,152 L282,166 L296,188 L330,178 Z" />
+    <path android:fillColor="#F59E0B" android:pathData="M170,202 L212,200 L204,244 L166,236 Z" />
+    <path android:fillColor="#F59E0B" android:pathData="M342,202 L300,200 L308,244 L346,236 Z" />
+    <!-- Lion Face -->
+    <path
+        android:fillColor="#0D1629"
+        android:strokeColor="#FDE047"
+        android:strokeWidth="8"
+        android:strokeLineJoin="round"
+        android:pathData="M256,170 L294,196 L288,252 L256,274 L224,252 L218,196 Z" />
+    <!-- Forehead Crystal -->
+    <path android:fillColor="#06B6D4" android:pathData="M256,182 L266,202 L256,216 L246,202 Z" />
+    <!-- Glowing Eyes -->
+    <path android:fillColor="#67E8F9" android:pathData="M228,224 L248,232 L238,242 L224,234 Z" />
+    <path android:fillColor="#67E8F9" android:pathData="M284,224 L264,232 L274,242 L288,234 Z" />
+    <!-- Nose & Chin -->
+    <path android:fillColor="#F59E0B" android:pathData="M256,254 L268,268 L256,282 L244,268 Z" />
+    <path android:fillColor="#F59E0B" android:pathData="M256,336 L276,360 L256,374 L236,360 Z" />
+</vector>

@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LION VPN PLUS — تطبيق المستخدم ولوحة الإدارة</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0b1120;
+      --surface-2: #111b30;
+      --surface-3: #182542;
+      --border: rgba(103, 232, 249, 0.14);
+      --gold: #f59e0b;
+      --gold-light: #fde047;
+      --cyan: #06b6d4;
+      --cyan-light: #67e8f9;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 10%, rgba(245, 158, 11, 0.12), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold), var(--cyan-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .mode-switcher {
+      display: flex;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--cyan), #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 22px auto;
+      padding: 0 18px 40px;
+      flex: 1;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* User App Layout */
+    .user-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .user-grid { grid-template-columns: 1fr; }
+    }
+
+    .phone-card {
+      background: linear-gradient(180deg, rgba(17, 27, 48, 0.96), rgba(8, 13, 25, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .status-pill.connected {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-pill.connecting {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold-light);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .connect-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px 0 22px;
+    }
+
+    .connect-btn {
+      width: 158px;
+      height: 158px;
+      border-radius: 50%;
+      border: 4px solid rgba(245, 158, 11, 0.45);
+      background: radial-gradient(circle at 35% 30%, #1c2c4d, #0a1020);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 0 12px rgba(245, 158, 11, 0.06), 0 14px 36px rgba(0, 0, 0, 0.6);
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+
+    .connect-btn:hover {
+      transform: scale(1.03);
+      border-color: var(--gold);
+    }
+
+    .connect-btn.connected {
+      border-color: var(--green);
+      box-shadow: 0 0 0 14px rgba(16, 185, 129, 0.12), 0 0 40px rgba(16, 185, 129, 0.4);
+      animation: pulse 2s infinite;
+    }
+
+    .connect-btn.connecting {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 14px rgba(6, 182, 212, 0.14), 0 0 32px rgba(6, 182, 212, 0.35);
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.12), 0 0 30px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 22px rgba(16, 185, 129, 0.04), 0 0 44px rgba(16, 185, 129, 0.5); }
+    }
+
+    .connect-icon { font-size: 2.2rem; }
+    .connect-label { font-size: 0.96rem; font-weight: 800; }
+    .timer {
+      margin-top: 14px;
+      font-family: "Courier New", monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--cyan-light);
+      letter-spacing: 1px;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .mini-stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .mini-stat small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.7rem;
+      margin-bottom: 4px;
+    }
+
+    .mini-stat strong {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .selected-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Tabs on right side */
+    .panel {
+      background: rgba(11, 17, 32, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold-light);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .proto-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .proto-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .proto-card:hover { border-color: var(--cyan); }
+    .proto-card.selected {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .proto-card strong { display: block; font-size: 0.9rem; margin-bottom: 3px; }
+    .proto-card span { font-size: 0.72rem; color: var(--muted); }
+
+    .server-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .server-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .server-item:hover { border-color: var(--cyan); }
+    .server-item.selected {
+      border-color: var(--cyan-light);
+      background: rgba(6, 182, 212, 0.12);
+    }
+
+    .server-info { display: flex; align-items: center; gap: 10px; }
+    .flag { font-size: 1.4rem; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .badge-gold { background: rgba(245, 158, 11, 0.18); color: var(--gold-light); }
+    .badge-red { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .badge-cyan { background: rgba(6, 182, 212, 0.18); color: var(--cyan-light); }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    textarea {
+      font-family: "Courier New", monospace;
+      direction: ltr;
+      text-align: left;
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #0b1120;
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, var(--cyan), #2563eb);
+      color: #fff;
+    }
+    .btn-ghost {
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .log-box {
+      background: #04070f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      height: 220px;
+      overflow-y: auto;
+      font-family: "Courier New", monospace;
+      font-size: 0.78rem;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    .log-line.ok { color: #34d399; }
+    .log-line.warn { color: #fbbf24; }
+    .log-line.err { color: #f87171; }
+    .log-line.info { color: #67e8f9; }
+
+    /* Admin Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(160deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .kpi-card small { color: var(--muted); font-size: 0.78rem; }
+    .kpi-card h3 { font-size: 1.65rem; margin-top: 6px; font-weight: 800; }
+    .kpi-card span { font-size: 0.74rem; color: #34d399; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--surface-3);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: 0.25s;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .banner {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(6, 182, 212, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <!-- Embedded LION VPN PLUS SVG Icon -->
+      <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <radialGradient id="ibg" cx="50%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#172440"/>
+            <stop offset="100%" stop-color="#050811"/>
+          </radialGradient>
+          <linearGradient id="igold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fde047"/>
+            <stop offset="50%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+          <linearGradient id="icyan" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#67e8f9"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#ibg)"/>
+        <path d="M256 64 L406 122 C406 254 358 368 256 446 C154 368 106 254 106 122 Z" fill="#0d1629" stroke="url(#icyan)" stroke-width="14" stroke-linejoin="round"/>
+        <polygon points="256,118 286,154 256,144 226,154" fill="url(#igold)"/>
+        <polygon points="184,142 224,158 206,184 166,174" fill="url(#igold)"/>
+        <polygon points="328,142 288,158 306,184 346,174" fill="url(#igold)"/>
+        <polygon points="154,198 204,196 196,246 150,236" fill="url(#igold)"/>
+        <polygon points="358,198 308,196 316,246 362,236" fill="url(#igold)"/>
+        <polygon points="256,160 302,190 294,256 256,282 218,256 210,190" fill="#0d1629" stroke="url(#igold)" stroke-width="8" stroke-linejoin="round"/>
+        <polygon points="256,174 268,198 256,214 244,198" fill="url(#icyan)"/>
+        <polygon points="222,222 246,230 234,242 218,232" fill="#67e8f9"/>
+        <polygon points="290,222 266,230 278,242 294,232" fill="#67e8f9"/>
+        <polygon points="256,260 270,276 256,292 242,276" fill="url(#igold)"/>
+        <polygon points="256,356 280,384 256,400 232,384" fill="url(#igold)"/>
+      </svg>
+      <div>
+        <div class="brand-title">LION VPN PLUS</div>
+        <div class="brand-sub">اتصال مشفر متعدد البروتوكولات • نموذج تفاعلي</div>
+      </div>
+    </div>
+
+    <div class="mode-switcher">
+      <button class="mode-btn active" id="btnUserMode" onclick="switchMode('user')">📱 تطبيق المستخدم</button>
+      <button class="mode-btn" id="btnAdminMode" onclick="switchMode('admin')">🛡️ لوحة الإدارة</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Announcement Banner -->
+    <div class="banner" id="announcementBanner">
+      <div><strong>📢 إعلان الإدارة:</strong> <span id="announcementText">مرحباً بكم في LION VPN PLUS! تم إضافة سيرفرات ألمانيا وسنغافورة بسرعة عالية.</span></div>
+      <span class="badge badge-gold">v1.0.0</span>
+    </div>
+
+    <!-- ==================== USER APP VIEW ==================== -->
+    <section class="view active" id="userView">
+      <div class="user-grid">
+        <!-- Phone Connection Card -->
+        <div class="phone-card">
+          <div style="text-align:center;">
+            <div class="status-pill" id="statusPill">
+              <span class="dot"></span>
+              <span id="statusText">غير متصل</span>
+            </div>
+          </div>
+
+          <div class="connect-wrap">
+            <button class="connect-btn" id="connectBtn" onclick="toggleConnection()">
+              <span class="connect-icon" id="connectIcon">🦁</span>
+              <span class="connect-label" id="connectLabel">ابدأ الاتصال</span>
+            </button>
+            <div class="timer" id="connTimer">00:00:00</div>
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <small>التنزيل</small>
+              <strong id="dlSpeed">0.0 MB/s</strong>
+            </div>
+            <div class="mini-stat">
+              <small>الرفع</small>
+              <strong id="ulSpeed">0.0 MB/s</strong>
+            </div>
+            <div class="mini-stat">
+              <small>البنج</small>
+              <strong id="pingVal">-- ms</strong>
+            </div>
+          </div>
+
+          <div class="selected-box">
+            <div>
+              <div style="font-size:0.74rem; color:var(--muted);">السيرفر المحدد</div>
+              <strong id="selectedServerLabel">🇩🇪 ألمانيا — Frankfurt #1</strong>
+            </div>
+            <span class="badge badge-cyan" id="selectedProtoBadge">V2Ray</span>
+          </div>
+
+          <div class="selected-box">
+            <div>
+              <div style="font-size:0.74rem; color:var(--muted);">عنوان IP</div>
+              <strong id="ipDisplay" style="font-family:monospace;">197.45.xx.xx (حقيقي)</strong>
+            </div>
+            <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.76rem;" onclick="exportConfig()">تصدير .lion</button>
+          </div>
+        </div>
+
+        <!-- User Controls Panel -->
+        <div class="panel">
+          <div class="tabs">
+            <button class="tab-btn active" onclick="openUserTab(event, 'tabServers')">🌍 السيرفرات والبروتوكولات</button>
+            <button class="tab-btn" onclick="openUserTab(event, 'tabPayload')">⚡ تخصيص HTTP Payload</button>
+            <button class="tab-btn" onclick="openUserTab(event, 'tabV2ray')">🚀 V2Ray (VLESS/VMess/Trojan/SS)</button>
+            <button class="tab-btn" onclick="openUserTab(event, 'tabLogs')">📜 سجل الاتصال</button>
+            <button class="tab-btn" onclick="openUserTab(event, 'tabSettings')">⚙️ الإعدادات</button>
+          </div>
+
+          <!-- Servers & Protocols -->
+          <div class="tab-content active" id="tabServers">
+            <h4 style="margin-bottom:10px; font-size:0.9rem; color:var(--gold-light);">اختر البروتوكول</h4>
+            <div class="proto-grid" id="protoGrid"></div>
+
+            <h4 style="margin-bottom:10px; font-size:0.9rem; color:var(--cyan-light);">قائمة السيرفرات المتاحة</h4>
+            <div class="server-list" id="userServerList"></div>
+          </div>
+
+          <!-- Payload Customizer -->
+          <div class="tab-content" id="tabPayload">
+            <div class="form-grid">
+              <div>
+                <label>اسم Host / SNI</label>
+                <input type="text" id="payloadHost" value="cdn.lionvpn.local" />
+              </div>
+              <div>
+                <label>طريقة الطلب (HTTP Method)</label>
+                <select id="payloadMethod">
+                  <option>GET</option>
+                  <option>POST</option>
+                  <option>CONNECT</option>
+                  <option>HEAD</option>
+                </select>
+              </div>
+              <div>
+                <label>المنفذ (Port)</label>
+                <input type="number" id="payloadPort" value="443" />
+              </div>
+            </div>
+            <label>محتوى الـ Payload المخصص</label>
+            <textarea id="payloadBody">GET / HTTP/1.1[crlf]Host: cdn.lionvpn.local[crlf]Upgrade: websocket[crlf]Connection: Keep-Alive, Upgrade[crlf][crlf]</textarea>
+            <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+              <button class="btn btn-gold" onclick="generatePayload()">توليد تلقائي</button>
+              <button class="btn btn-cyan" onclick="savePayload()">حفظ وتطبيق</button>
+            </div>
+          </div>
+
+          <!-- V2Ray Manager -->
+          <div class="tab-content" id="tabV2ray">
+            <h4 style="margin-bottom:8px; font-size:0.9rem; color:var(--cyan-light);">استيراد روابط V2Ray / Xray</h4>
+            <p style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">يدعم جميع الأنواع: <code>vless://</code> • <code>vmess://</code> • <code>trojan://</code> • <code>ss://</code></p>
+            <label>الصق رابط السيرفر هنا</label>
+            <textarea id="v2rayLinkInput" placeholder="vless://uuid@example.com:443?type=ws&security=tls&sni=host.com#My-Server"></textarea>
+            <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+              <button class="btn btn-cyan" onclick="importV2rayLink()">+ تحليل وإضافة للسيرفرات</button>
+              <button class="btn btn-ghost" onclick="fillSampleV2ray()">تجربة رابط VLESS</button>
+            </div>
+            <div id="v2rayParsedBox" style="margin-top:12px; font-size:0.8rem; color:var(--muted);"></div>
+            <h4 style="margin:14px 0 8px; font-size:0.88rem; color:var(--gold-light);">إعدادات V2Ray المحفوظة</h4>
+            <div class="server-list" id="v2rayList"></div>
+          </div>
+
+          <!-- Logs -->
+          <div class="tab-content" id="tabLogs">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:0.9rem;">سجل الأحداث المباشر</strong>
+              <button class="btn btn-ghost" style="padding:6px 12px; font-size:0.78rem;" onclick="clearLogs()">مسح السجل</button>
+            </div>
+            <div class="log-box" id="logBox"></div>
+          </div>
+
+          <!-- Settings -->
+          <div class="tab-content" id="tabSettings">
+            <div class="setting-row">
+              <div>
+                <strong>إعادة الاتصال التلقائي</strong>
+                <div style="font-size:0.76rem; color:var(--muted);">محاولة الاتصال فور انقطاع الشبكة</div>
+              </div>
+              <input type="checkbox" checked style="width:auto;" />
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>مفتاح القتل (Kill Switch)</strong>
+                <div style="font-size:0.76rem; color:var(--muted);">منع تسرب البيانات عند فصل الـ VPN</div>
+              </div>
+              <input type="checkbox" checked style="width:auto;" />
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>خادم DNS المخصص</strong>
+                <div style="font-size:0.76rem; color:var(--muted);">Cloudflare 1.1.1.1 / Google 8.8.8.8</div>
+              </div>
+              <select style="width:160px;">
+                <option>1.1.1.1 (Cloudflare)</option>
+                <option>8.8.8.8 (Google)</option>
+                <option>9.9.9.9 (Quad9)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
+    <section class="view" id="adminView">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <small>إجمالي المستخدمين</small>
+          <h3 id="kpiUsers">0</h3>
+          <span>↑ تحديث فوري</span>
+        </div>
+        <div class="kpi-card">
+          <small>المستخدمون النشطون</small>
+          <h3 id="kpiActive">0</h3>
+          <span style="color:var(--cyan-light);">متصلون الآن</span>
+        </div>
+        <div class="kpi-card">
+          <small>السيرفرات المتاحة</small>
+          <h3 id="kpiServers">0</h3>
+          <span style="color:var(--gold-light);">جميع البروتوكولات</span>
+        </div>
+        <div class="kpi-card">
+          <small>استهلاك البيانات اليوم</small>
+          <h3>1.42 TB</h3>
+          <span>سرعة مستقرة</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="openAdminTab(event, 'admUsers')">👥 إدارة المستخدمين</button>
+          <button class="tab-btn" onclick="openAdminTab(event, 'admServers')">🖥️ إدارة السيرفرات</button>
+          <button class="tab-btn" onclick="openAdminTab(event, 'admBroadcast')">📢 إعلان للتطبيق</button>
+        </div>
+
+        <!-- Admin Users -->
+        <div class="tab-content active" id="admUsers">
+          <div class="form-grid">
+            <div>
+              <label>اسم المستخدم الجديد</label>
+              <input type="text" id="newUsername" placeholder="مثال: ahmed_vpn" />
+            </div>
+            <div>
+              <label>المدة (أيام)</label>
+              <input type="number" id="newUserDays" value="30" />
+            </div>
+            <div>
+              <label>البروتوكول المسموح</label>
+              <select id="newUserProto">
+                <option>All Protocols</option>
+                <option>V2Ray</option>
+                <option>WireGuard</option>
+                <option>OpenVPN3</option>
+                <option>SSH</option>
+                <option>Hysteria UDP</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn btn-gold" style="width:100%;" onclick="addUser()">+ إضافة مستخدم</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المستخدم</th>
+                  <th>البروتوكول</th>
+                  <th>الانتهاء</th>
+                  <th>الحالة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Servers -->
+        <div class="tab-content" id="admServers">
+          <div class="form-grid">
+            <div>
+              <label>اسم السيرفر</label>
+              <input type="text" id="newSrvName" placeholder="مثال: فرنسا — Paris #1" />
+            </div>
+            <div>
+              <label>العلم / الرمز</label>
+              <input type="text" id="newSrvFlag" value="🇫🇷" />
+            </div>
+            <div>
+              <label>العنوان (Host/IP)</label>
+              <input type="text" id="newSrvHost" placeholder="fr1.lionvpn.local" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn btn-cyan" style="width:100%;" onclick="addServer()">+ إضافة سيرفر</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>السيرفر</th>
+                  <th>العنوان</th>
+                  <th>البنج</th>
+                  <th>الحمل</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="adminServersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Broadcast -->
+        <div class="tab-content" id="admBroadcast">
+          <label>رسالة الإعلان التي تظهر للمستخدمين أعلى التطبيق</label>
+          <textarea id="broadcastInput">مرحباً بكم في LION VPN PLUS! تم إضافة سيرفرات ألمانيا وسنغافورة بسرعة عالية.</textarea>
+          <button class="btn btn-gold" style="margin-top:12px;" onclick="updateAnnouncement()">نشر الإعلان الآن</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const protocols = [
+      { id: 'V2Ray', desc: 'الأفضل لتخطي القيود' },
+      { id: 'WireGuard', desc: 'أعلى سرعة واستقرار' },
+      { id: 'OpenVPN3', desc: 'توافق شامل وآمن' },
+      { id: 'SSH', desc: 'نفق SSH2 + Payload' },
+      { id: 'Hysteria UDP', desc: 'ممتاز مع البنج العالي' },
+      { id: 'DNSTT', desc: 'اتصال عبر DNS' },
+    ];
+
+    let servers = [
+      { id: 1, flag: '🇩🇪', name: 'ألمانيا — Frankfurt #1', host: 'de1.lionvpn.local', ping: 42, load: '28%', active: true },
+      { id: 2, flag: '🇸🇬', name: 'سنغافورة — SG Turbo', host: 'sg1.lionvpn.local', ping: 78, load: '41%', active: true },
+      { id: 3, flag: '🇳🇱', name: 'هولندا — Amsterdam #2', host: 'nl2.lionvpn.local', ping: 51, load: '19%', active: true },
+      { id: 4, flag: '🇺🇸', name: 'أمريكا — New York VIP', host: 'us1.lionvpn.local', ping: 112, load: '64%', active: true },
+    ];
+
+    let users = [
+      { id: 1, name: 'mahmoud_eg', proto: 'All Protocols', days: 24, status: 'active' },
+      { id: 2, name: 'sara_net', proto: 'V2Ray', days: 12, status: 'active' },
+      { id: 3, name: 'omar_pro', proto: 'WireGuard', days: 5, status: 'active' },
+      { id: 4, name: 'test_user', proto: 'SSH', days: 0, status: 'banned' },
+    ];
+
+    let selectedProto = 'V2Ray';
+    let selectedServerId = 1;
+    let connState = 'disconnected'; // disconnected | connecting | connected
+    let seconds = 0;
+    let timerInterval = null;
+    let speedInterval = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function addLog(msg, cls = '') {
+      const box = document.getElementById('logBox');
+      const time = new Date().toLocaleTimeString('en-GB');
+      const div = document.createElement('div');
+      div.className = 'log-line ' + cls;
+      div.textContent = `[${time}] ${msg}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearLogs() {
+      document.getElementById('logBox').innerHTML = '';
+      addLog('Logs cleared.', 'info');
+    }
+
+    function switchMode(mode) {
+      document.getElementById('userView').classList.toggle('active', mode === 'user');
+      document.getElementById('adminView').classList.toggle('active', mode === 'admin');
+      document.getElementById('btnUserMode').classList.toggle('active', mode === 'user');
+      document.getElementById('btnAdminMode').classList.toggle('active', mode === 'admin');
+      if (mode === 'admin') renderAdmin();
+    }
+
+    function openUserTab(e, id) {
+      const parent = e.target.closest('.panel');
+      parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      e.target.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    function openAdminTab(e, id) {
+      openUserTab(e, id);
+    }
+
+    function renderProtocols() {
+      const grid = document.getElementById('protoGrid');
+      grid.innerHTML = protocols.map(p => `
+        <div class="proto-card ${p.id === selectedProto ? 'selected' : ''}" onclick="selectProto('${p.id}')">
+          <strong>${p.id}</strong>
+          <span>${p.desc}</span>
+        </div>
+      `).join('');
+      document.getElementById('selectedProtoBadge').textContent = selectedProto;
+    }
+
+    function selectProto(id) {
+      selectedProto = id;
+      renderProtocols();
+      addLog(`Protocol switched to ${id}`, 'info');
+      showToast(`تم اختيار البروتوكول: ${id}`);
+    }
+
+    function renderUserServers() {
+      const list = document.getElementById('userServerList');
+      const activeServers = servers.filter(s => s.active);
+      list.innerHTML = activeServers.map(s => `
+        <div class="server-item ${s.id === selectedServerId ? 'selected' : ''}" onclick="selectServer(${s.id})">
+          <div class="server-info">
+            <span class="flag">${s.flag}</span>
+            <div>
+              <strong>${s.name}</strong>
+              <div style="font-size:0.74rem; color:var(--muted);">${s.host}</div>
+            </div>
+          </div>
+          <div style="text-align:left;">
+            <span class="badge ${s.ping < 60 ? 'badge-green' : 'badge-gold'}">${s.ping} ms</span>
+            <div style="font-size:0.7rem; color:var(--muted); margin-top:3px;">الحمل: ${s.load}</div>
+          </div>
+        </div>
+      `).join('');
+      const current = servers.find(s => s.id === selectedServerId) || activeServers[0];
+      if (current) {
+        selectedServerId = current.id;
+        document.getElementById('selectedServerLabel').textContent = `${current.flag} ${current.name}`;
+      }
+    }
+
+    function selectServer(id) {
+      selectedServerId = id;
+      renderUserServers();
+      const s = servers.find(x => x.id === id);
+      addLog(`Selected server: ${s.name} (${s.host})`, 'info');
+    }
+
+    function toggleConnection() {
+      const btn = document.getElementById('connectBtn');
+      const pill = document.getElementById('statusPill');
+      const statusText = document.getElementById('statusText');
+      const label = document.getElementById('connectLabel');
+      const srv = servers.find(s => s.id === selectedServerId);
+
+      if (connState === 'disconnected') {
+        connState = 'connecting';
+        btn.className = 'connect-btn connecting';
+        pill.className = 'status-pill connecting';
+        statusText.textContent = 'جاري الاتصال...';
+        label.textContent = 'انتظر...';
+        addLog(`Initializing ${selectedProto} tunnel to ${srv.host}...`, 'warn');
+        if (window.LionNative) window.LionNative.startVpn(srv.host, selectedProto);
+
+        setTimeout(() => {
+          connState = 'connected';
+          btn.className = 'connect-btn connected';
+          pill.className = 'status-pill connected';
+          statusText.textContent = 'متصل ومؤمّن';
+          label.textContent = 'إيقاف الاتصال';
+          document.getElementById('ipDisplay').textContent = '104.21.' + Math.floor(Math.random()*200) + '.18 (محمي)';
+          document.getElementById('pingVal').textContent = srv.ping + ' ms';
+          addLog(`Connected! Tunnel established via ${selectedProto}.`, 'ok');
+          showToast('تم الاتصال بـ LION VPN PLUS بنجاح');
+
+          seconds = 0;
+          timerInterval = setInterval(() => {
+            seconds++;
+            const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+            const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+            const s = String(seconds % 60).padStart(2, '0');
+            document.getElementById('connTimer').textContent = `${h}:${m}:${s}`;
+          }, 1000);
+
+          speedInterval = setInterval(() => {
+            document.getElementById('dlSpeed').textContent = (Math.random() * 14 + 2.5).toFixed(1) + ' MB/s';
+            document.getElementById('ulSpeed').textContent = (Math.random() * 4 + 0.6).toFixed(1) + ' MB/s';
+          }, 1100);
+        }, 1200);
+      } else {
+        connState = 'disconnected';
+        clearInterval(timerInterval);
+        clearInterval(speedInterval);
+        btn.className = 'connect-btn';
+        pill.className = 'status-pill';
+        statusText.textContent = 'غير متصل';
+        label.textContent = 'ابدأ الاتصال';
+        document.getElementById('connTimer').textContent = '00:00:00';
+        document.getElementById('dlSpeed').textContent = '0.0 MB/s';
+        document.getElementById('ulSpeed').textContent = '0.0 MB/s';
+        document.getElementById('pingVal').textContent = '-- ms';
+        document.getElementById('ipDisplay').textContent = '197.45.xx.xx (حقيقي)';
+        if (window.LionNative) window.LionNative.stopVpn();
+        addLog('Tunnel disconnected by user.', 'err');
+        showToast('تم فصل الاتصال');
+      }
+    }
+
+    function generatePayload() {
+      const host = document.getElementById('payloadHost').value.trim() || 'cdn.lionvpn.local';
+      const method = document.getElementById('payloadMethod').value;
+      document.getElementById('payloadBody').value =
+        `${method} / HTTP/1.1[crlf]Host: ${host}[crlf]X-Online-Host: ${host}[crlf]Upgrade: websocket[crlf]Connection: Keep-Alive, Upgrade[crlf][crlf]`;
+      showToast('تم توليد HTTP Payload جديد');
+    }
+
+    function savePayload() {
+      addLog('Custom HTTP payload saved & applied.', 'ok');
+      showToast('تم حفظ وتطبيق إعدادات الـ Payload');
+    }
+
+    function exportConfig() {
+      const srv = servers.find(s => s.id === selectedServerId);
+      addLog(`Exported config: lion_${srv.host}_${selectedProto}.lion`, 'ok');
+      showToast(`تم تجهيز ملف الإعدادات: ${srv.name}.lion`);
+    }
+
+    /* Admin Functions */
+    function renderAdmin() {
+      document.getElementById('kpiUsers').textContent = users.length;
+      document.getElementById('kpiActive').textContent = users.filter(u => u.status === 'active').length;
+      document.getElementById('kpiServers').textContent = servers.filter(s => s.active).length;
+
+      const uBody = document.getElementById('adminUsersBody');
+      uBody.innerHTML = users.map(u => `
+        <tr>
+          <td><strong>${u.name}</strong></td>
+          <td><span class="badge badge-cyan">${u.proto}</span></td>
+          <td>${u.days} يوم</td>
+          <td><span class="badge ${u.status === 'active' ? 'badge-green' : 'badge-red'}">${u.status === 'active' ? 'نشط' : 'محظور'}</span></td>
+          <td class="actions">
+            <button class="btn btn-ghost" style="padding:5px 10px; font-size:0.74rem;" onclick="extendUser(${u.id})">+30 يوم</button>
+            <button class="btn ${u.status === 'active' ? 'btn-danger' : 'btn-cyan'}" style="padding:5px 10px; font-size:0.74rem;" onclick="toggleUser(${u.id})">
+              ${u.status === 'active' ? 'حظر' : 'تفعيل'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      const sBody = document.getElementById('adminServersBody');
+      sBody.innerHTML = servers.map(s => `
+        <tr>
+          <td>${s.flag} <strong>${s.name}</strong></td>
+          <td style="font-family:monospace; direction:ltr; text-align:right;">${s.host}</td>
+          <td>${s.ping} ms</td>
+          <td>${s.load}</td>
+          <td><span class="badge ${s.active ? 'badge-green' : 'badge-red'}">${s.active ? 'يعمل' : 'متوقف'}</span></td>
+          <td>
+            <button class="btn ${s.active ? 'btn-danger' : 'btn-cyan'}" style="padding:5px 10px; font-size:0.74rem;" onclick="toggleServer(${s.id})">
+              ${s.active ? 'إيقاف' : 'تشغيل'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function addUser() {
+      const name = document.getElementById('newUsername').value.trim();
+      const days = parseInt(document.getElementById('newUserDays').value, 10) || 30;
+      const proto = document.getElementById('newUserProto').value;
+      if (!name) return showToast('أدخل اسم المستخدم أولاً');
+      users.unshift({ id: Date.now(), name, proto, days, status: 'active' });
+      document.getElementById('newUsername').value = '';
+      renderAdmin();
+      showToast(`تمت إضافة المستخدم ${name}`);
+    }
+
+    function extendUser(id) {
+      const u = users.find(x => x.id === id);
+      if (u) u.days += 30;
+      renderAdmin();
+      showToast('تم تمديد الاشتراك 30 يوماً');
+    }
+
+    function toggleUser(id) {
+      const u = users.find(x => x.id === id);
+      if (u) u.status = u.status === 'active' ? 'banned' : 'active';
+      renderAdmin();
+    }
+
+    function addServer() {
+      const name = document.getElementById('newSrvName').value.trim();
+      const flag = document.getElementById('newSrvFlag').value.trim() || '🌐';
+      const host = document.getElementById('newSrvHost').value.trim();
+      if (!name || !host) return showToast('أدخل اسم السيرفر والعنوان');
+      servers.push({ id: Date.now(), flag, name, host, ping: Math.floor(Math.random() * 60 + 35), load: '12%', active: true });
+      document.getElementById('newSrvName').value = '';
+      document.getElementById('newSrvHost').value = '';
+      renderAdmin();
+      renderUserServers();
+      showToast(`تمت إضافة السيرفر: ${name}`);
+    }
+
+    function toggleServer(id) {
+      const s = servers.find(x => x.id === id);
+      if (s) s.active = !s.active;
+      renderAdmin();
+      renderUserServers();
+    }
+
+    function updateAnnouncement() {
+      const txt = document.getElementById('broadcastInput').value.trim();
+      if (!txt) return;
+      document.getElementById('announcementText').textContent = txt;
+      showToast('تم نشر الإعلان للمستخدمين');
+    }
+
+    /* V2Ray Link Parser (VLESS / VMess / Trojan / Shadowsocks) */
+    let v2rayConfigs = [];
+
+    function fillSampleV2ray() {
+      document.getElementById('v2rayLinkInput').value =
+        'vless://a1b2c3d4-0000-4000-8000-112233445566@de-vless.lionvpn.local:443?type=ws&security=tls&sni=de-vless.lionvpn.local#Germany-VLESS-TLS';
+    }
+
+    function parseV2rayUri(raw) {
+      raw = raw.trim();
+      if (raw.startsWith('vmess://')) {
+        const b64 = raw.slice(8).trim();
+        const json = JSON.parse(atob(b64));
+        return {
+          proto: 'VMess',
+          name: json.ps || 'VMess Server',
+          host: json.add || 'unknown',
+          port: json.port || 443,
+          net: json.net || 'tcp',
+          tls: json.tls || 'none',
+          raw
+        };
+      }
+      if (raw.startsWith('vless://') || raw.startsWith('trojan://') || raw.startsWith('ss://')) {
+        const scheme = raw.split('://')[0].toUpperCase();
+        const u = new URL(raw);
+        return {
+          proto: scheme === 'SS' ? 'Shadowsocks' : (scheme === 'VLESS' ? 'VLESS' : 'Trojan'),
+          name: decodeURIComponent(u.hash ? u.hash.slice(1) : `${scheme} Server`),
+          host: u.hostname || 'unknown',
+          port: u.port || (scheme === 'SS' ? 8388 : 443),
+          net: u.searchParams.get('type') || 'tcp',
+          tls: u.searchParams.get('security') || 'tls',
+          raw
+        };
+      }
+      throw new Error('صيغة الرابط غير مدعومة (يجب أن يبدأ بـ vless:// أو vmess:// أو trojan:// أو ss://)');
+    }
+
+    function importV2rayLink() {
+      const input = document.getElementById('v2rayLinkInput').value.trim();
+      const box = document.getElementById('v2rayParsedBox');
+      if (!input) return showToast('الصق رابط V2Ray أولاً');
+      try {
+        const cfg = parseV2rayUri(input);
+        cfg.id = Date.now();
+        v2rayConfigs.unshift(cfg);
+        servers.unshift({
+          id: cfg.id,
+          flag: '🚀',
+          name: `${cfg.name} (${cfg.proto})`,
+          host: `${cfg.host}:${cfg.port}`,
+          ping: 48,
+          load: '14%',
+          active: true
+        });
+        selectedServerId = cfg.id;
+        selectedProto = 'V2Ray';
+        renderProtocols();
+        renderUserServers();
+        renderV2rayList();
+        renderAdmin();
+        box.innerHTML = `<span class="badge badge-green">تم الاستيراد</span> <strong>${cfg.proto}</strong> • ${cfg.host}:${cfg.port} • ${cfg.net.toUpperCase()} / ${cfg.tls.toUpperCase()}`;
+        addLog(`Imported ${cfg.proto} config: ${cfg.host}:${cfg.port}`, 'ok');
+        showToast(`تمت إضافة ${cfg.proto}: ${cfg.name}`);
+        document.getElementById('v2rayLinkInput').value = '';
+      } catch (e) {
+        box.innerHTML = `<span class="badge badge-red">خطأ</span> ${e.message}`;
+        showToast('تعذّر قراءة الرابط، تأكد من صحته');
+      }
+    }
+
+    function removeV2ray(id) {
+      v2rayConfigs = v2rayConfigs.filter(x => x.id !== id);
+      servers = servers.filter(x => x.id !== id);
+      renderV2rayList();
+      renderUserServers();
+      renderAdmin();
+      showToast('تم حذف إعداد V2Ray');
+    }
+
+    function renderV2rayList() {
+      const el = document.getElementById('v2rayList');
+      if (!v2rayConfigs.length) {
+        el.innerHTML = `<div style="font-size:0.78rem; color:var(--muted);">لا توجد روابط V2Ray مضافة بعد.</div>`;
+        return;
+      }
+      el.innerHTML = v2rayConfigs.map(c => `
+        <div class="server-item">
+          <div class="server-info">
+            <span class="badge badge-cyan">${c.proto}</span>
+            <div>
+              <strong>${c.name}</strong>
+              <div style="font-size:0.72rem; color:var(--muted);">${c.host}:${c.port} • ${c.net} / ${c.tls}</div>
+            </div>
+          </div>
+          <button class="btn btn-danger" style="padding:5px 10px; font-size:0.74rem;" onclick="removeV2ray(${c.id})">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    // Init
+    renderProtocols();
+    renderUserServers();
+    renderV2rayList();
+    renderAdmin();
+    addLog('LION VPN PLUS v1.0.0 ready.', 'info');
+  </script>
+</body>
+</html>
